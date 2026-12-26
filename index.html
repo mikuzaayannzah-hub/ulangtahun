@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>For You 💜</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',Arial,sans-serif}
+body{background:#000;color:#fff;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+.bg-video{position:fixed;top:0;left:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+.bg-overlay{position:fixed;inset:0;background:rgba(22,10,46,.65);z-index:-1}
+.stars{position:fixed;inset:0;z-index:0;pointer-events:none}
+.stars i{position:absolute;background:#fff;border-radius:50%;opacity:.7;animation:kedip 2s infinite alternate}
+@keyframes kedip{from{opacity:.2}to{opacity:1}}
+#lock{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:20px}
+.lock-box{background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.25);backdrop-filter:blur(10px);border-radius:24px;padding:28px 20px;width:100%;max-width:340px;text-align:center}
+.lock-box h2{font-size:19px;margin:10px 0 5px}
+.lock-box p{font-size:12px;color:#d8c8ff;line-height:1.5}
+.dots{display:flex;gap:6px;justify-content:center;margin:20px 0 8px}
+.dot{width:32px;height:38px;border:1px solid rgba(255,255,255,.4);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:bold;background:rgba(0,0,0,.3)}
+#passInput{position:absolute;opacity:0;pointer-events:none}
+.btn-unlock{width:100%;background:#a855f7;border:none;color:#fff;padding:13px;border-radius:50px;font-weight:bold;font-size:15px;margin-top:12px;box-shadow:0 0 20px #a855f7;cursor:pointer}
+#err{color:#ff7b7b;font-size:12px;margin-top:10px;display:none}
+.hint{font-size:11px;color:#ccc;margin-top:10px}
+#main{display:none;position:relative;z-index:1}
+header{position:sticky;top:0;z-index:10;background:rgba(22,10,46,.85);backdrop-filter:blur(10px);padding:12px 16px;display:flex;justify-content:space-between;align-items:center;font-size:12px}
+nav{display:flex;gap:10px;overflow-x:auto;white-space:nowrap;font-size:11px;color:#c4b5fd}
+.music-btn{position:fixed;bottom:18px;right:18px;z-index:999;width:48px;height:48px;border-radius:50%;background:#a855f7;border:2px solid rgba(255,255,255,.5);font-size:20px;cursor:pointer;box-shadow:0 0 20px #a855f7;display:none;align-items:center;justify-content:center}
+.music-btn.playing{animation:puter 3s linear infinite}
+@keyframes puter{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+section{padding:38px 20px;max-width:480px;margin:auto}
+.tag{font-size:10px;letter-spacing:2px;color:#c084fc;text-align:center;text-transform:uppercase}
+h1{font-size:34px;line-height:1.15;text-align:center;margin:10px 0;text-shadow:0 2px 10px rgba(0,0,0,.7)}
+h1 em{color:#facc15;font-style:italic}
+.scramble{font-family:'Courier New',monospace;letter-spacing:1px;min-height:1.2em;display:block}
+.desc{font-size:13px;color:#e9d5ff;text-align:center;line-height:1.6;margin-top:10px;text-shadow:0 1px 5px rgba(0,0,0,.7)}
+.btn-row{display:flex;gap:10px;justify-content:center;margin-top:20px}
+.btn1{background:#a855f7;color:#fff;border:none;padding:11px 18px;border-radius:50px;font-weight:bold;font-size:13px}
+.btn2{background:rgba(0,0,0,.4);color:#fff;border:1px solid rgba(255,255,255,.4);padding:11px 16px;border-radius:50px;font-size:13px}
+.card{background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.2);backdrop-filter:blur(8px);border-radius:18px;padding:16px;margin-top:14px}
+.card h3{font-size:16px;margin-bottom:6px}
+.card p{font-size:12.5px;line-height:1.6;color:#e9d5ff}
+.chapter-num{font-size:10px;color:#c084fc;letter-spacing:1px}
+.gallery{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.g-item{border-radius:14px;overflow:hidden;position:relative;height:180px;background:#333;cursor:pointer}
+.g-item img{width:100%;height:100%;object-fit:cover;filter:grayscale(1)}
+.g-item:active{transform:scale(.93)}
+.g-item span{position:absolute;bottom:0;left:0;right:0;padding:8px;font-size:10px;background:linear-gradient(transparent,rgba(0,0,0,.8))}
+#lightbox{position:fixed;inset:0;z-index:9999;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(0,0,0,.65);backdrop-filter:blur(12px)}
+#lightbox.show{display:flex}
+.lb-box{position:relative;width:100%;max-width:400px;animation:zoomIn .45s cubic-bezier(.22,1.4,.36,1) both}
+@keyframes zoomIn{from{transform:scale(.7);opacity:0}to{transform:scale(1);opacity:1}}
+.lb-box img{width:100%;max-height:75vh;object-fit:cover;border-radius:18px;box-shadow:0 20px 60px rgba(0,0,0,.7);border:2px solid rgba(255,255,255,.3)}
+.lb-caption{text-align:center;margin-top:12px;font-size:14px;font-weight:bold}
+.lb-close{position:absolute;top:-12px;right:-8px;width:36px;height:36px;border-radius:50%;background:#fff;color:#000;border:none;font-size:18px;font-weight:bold;cursor:pointer}
+.lb-hint{text-align:center;font-size:11px;color:#ccc;margin-top:6px}
+.bottle-wrap{text-align:center}
+.bottle{font-size:90px;cursor:pointer;display:inline-block;animation:goyangBotol 2.2s ease-in-out infinite}
+@keyframes goyangBotol{0%,100%{transform:rotate(0) scale(1)}50%{transform:rotate(-3deg) scale(1.04)}}
+.letter{background:#fdf6ff;color:#2a1155;border-radius:18px;padding:20px;text-align:left;display:none}
+.letter.show{animation:letterIn .55s cubic-bezier(.22,1,.36,1) both}
+@keyframes letterIn{from{opacity:0;transform:translateY(18px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
+.letter h3{text-align:center;color:#7c3aed;margin-bottom:12px}
+.letter p{font-size:13px;line-height:1.7;margin-bottom:10px}
+.letter .sign{text-align:right;font-style:italic;margin-top:14px}
+.wish-card{background:rgba(0,0,0,.45);border-radius:16px;padding:16px;margin-top:12px;border:1px solid rgba(255,255,255,.2);backdrop-filter:blur(8px)}
+.wish-card p{font-size:12.5px;line-height:1.6;color:#ddd6fe;margin-top:6px}
+.candles{text-align:center;font-size:54px;letter-spacing:10px;cursor:pointer}
+.candles span{display:inline-block;transition:transform .25s,opacity .25s}
+.candles span:active{transform:scale(.82)}
+.candles span.pop{animation:popLilin .3s cubic-bezier(.22,1.4,.36,1)}
+@keyframes popLilin{0%{transform:scale(1)}40%{transform:scale(1.25) rotate(-6deg)}100%{transform:scale(.85)}}
+.candles span.off{opacity:.25;filter:grayscale(1);transform:scale(.85)}
+#wishMsg{margin-top:14px;font-weight:bold;color:#facc15;display:none}
+#waWrap{display:none;margin-top:16px;text-align:center}
+.btn-wa{background:#25D366;color:#fff;border:none;padding:13px 20px;border-radius:50px;font-weight:bold;font-size:14px;cursor:pointer;width:100%;max-width:300px;animation:neonPulseUngu 1.6s ease-in-out infinite}
+@keyframes neonPulseUngu{0%,100%{box-shadow:0 0 8px #a855f7,0 0 18px #a855f7;transform:scale(1)}50%{box-shadow:0 0 16px #c084fc,0 0 32px #a855f7;transform:scale(1.03)}}
+footer{text-align:center;padding:20px;font-size:11px;color:#ddd}
+.mamas-box{position:relative;overflow:hidden;background:rgba(255,255,255,.16);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.45);border-radius:22px;padding:20px 14px;text-align:center;cursor:pointer;margin:18px auto 0;max-width:480px;box-shadow:0 8px 32px rgba(0,0,0,.25);transition:transform .35s}
+.mamas-box::before{content:"";position:absolute;top:0;left:-80%;width:60%;height:100%;background:linear-gradient(105deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-20deg);animation:kilauLiquid 3.2s ease-in-out infinite}
+@keyframes kilauLiquid{0%{left:-80%}55%{left:130%}100%{left:130%}}
+.mamas-box:active{transform:scale(.92)}
+.mamas-box.mengecil{transform:scale(.88)}
+.mamas-box b{position:relative;z-index:1;font-size:15px;color:#fff}
+.mamas-box span{position:relative;z-index:1;display:block;font-size:11px;color:#fff;margin-top:4px}
+#page2{position:fixed;inset:0;z-index:10001;display:none;align-items:center;justify-content:center;flex-direction:column;padding:20px;background:rgba(22,10,46,.97);backdrop-filter:blur(10px);text-align:center;overflow:hidden}
+#page2.show{display:flex;animation:page2MasukPelan 1.2s both}
+@keyframes page2MasukPelan{0%{opacity:0;transform:scale(.85)}55%{opacity:1;transform:scale(1.03)}100%{opacity:1;transform:scale(1)}}
+#page2 h2{font-size:22px;margin-bottom:6px;text-shadow:0 0 20px #ff4d6d}
+#page2 p.sub{font-size:12px;color:#d8c8ff;margin-bottom:4px}
+.love-wrap{position:relative;width:96vw;max-width:440px;height:620px;display:flex;align-items:center;justify-content:center;margin:auto}
+.love-digital{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:96vw;max-width:440px;height:580px;animation:loveDenyut 1.6s ease-in-out infinite;filter:drop-shadow(0 0 35px #ff4d6d)}
+.love-digital svg{width:100%;height:100%}
+@keyframes loveDenyut{0%,100%{transform:translate(-50%,-50%) scale(1)}50%{transform:translate(-50%,-50%) scale(1.03)}}
+.love-text-box{position:relative;overflow:hidden;z-index:3;width:270px;max-height:320px;background:rgba(255,255,255,.18);backdrop-filter:blur(14px);border-radius:20px;padding:16px 12px;border:1px solid rgba(255,255,255,.45);display:flex;align-items:center;justify-content:center}
+.love-text{position:relative;z-index:1;font-size:14.5px;font-weight:bold;line-height:1.6;color:#fff;text-align:center}
+.love-text span{display:inline-block;opacity:0;transform:translateY(14px);animation:kataMuncul .45s ease forwards}
+@keyframes kataMuncul{to{opacity:1;transform:translateY(0)}}
+.falling-love{position:absolute;top:-40px;animation:jatuhLove linear forwards;z-index:10;pointer-events:none}
+@keyframes jatuhLove{to{transform:translateY(115vh) rotate(360deg);opacity:0}}
+.page2-bottom{position:absolute;bottom:22px;left:0;right:0;display:flex;flex-direction:column;align-items:center;gap:8px}
+.btn-kembali{background:#fff;color:#7c3aed;border:none;padding:13px 38px;border-radius:50px;font-weight:bold;font-size:15px;cursor:pointer}
+
+/* ===== HALAMAN 2 BARU: VIDEO + PLASMA ===== */
+#halaman2{position:fixed;inset:0;z-index:10002;display:none;overflow-y:auto;overflow-x:hidden;background:#000;color:#eaffff;font-family:'Courier New',monospace;font-size:16px;line-height:1.4}
+#halaman2.show{display:block}
+#bgVideo2{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;background:#000}
+#bgOverlay2{position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:1;pointer-events:none}
+#isiHalaman2{position:relative;z-index:2;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:70px 20px 30px}
+#halaman2 .hidden{display:none!important}
+#menu2{white-space:pre;width:fit-content;max-width:100%;margin:0 auto;text-align:left;overflow-x:auto;font-family:'Courier New',monospace;font-weight:bold;color:#eaffff;text-shadow:0 0 8px rgba(137,230,237,.9),0 0 20px rgba(137,230,237,.55)}
+#menu2.selesai{animation:napasTerang 3.2s ease-in-out infinite}
+@keyframes napasTerang{0%,100%{opacity:.82}50%{opacity:1}}
+#halaman2 .cursor{display:inline-block;width:10px;height:20px;background:#c8fbff;animation:blink2 .7s infinite;vertical-align:text-bottom}
+@keyframes blink2{0%,100%{opacity:1}50%{opacity:0}}
+#soundHint2{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);z-index:10004;background:rgba(0,0,0,.55);color:#fff;border:1px solid rgba(255,255,255,.5);padding:6px 14px;border-radius:20px;font-size:11px;letter-spacing:1px;pointer-events:none;transition:opacity .6s;font-family:'Courier New',monospace;white-space:nowrap}
+#plasmaBtn{position:fixed;top:16px;right:16px;z-index:10005;width:56px;height:56px;border-radius:50%;border:2px solid rgba(255,255,255,.9);cursor:pointer;color:#fff;font-size:22px;display:none;align-items:center;justify-content:center;background:radial-gradient(circle at 35% 35%,#fff 0%,#dff6ff 18%,#7dd7ff 42%,#1e90ff 72%,#003cff 100%);box-shadow:0 0 12px #fff,0 0 28px #7dd7ff,0 0 55px #1e90ff,inset 0 0 18px rgba(255,255,255,.9);animation:plasmaDenyut 1.4s ease-in-out infinite}
+#plasmaBtn.show{display:flex}
+#plasmaBtn.mati{filter:grayscale(.7) brightness(.65);animation:none;box-shadow:0 0 10px rgba(125,215,255,.5)}
+@keyframes plasmaDenyut{0%,100%{transform:scale(1);box-shadow:0 0 12px #fff,0 0 28px #7dd7ff,0 0 55px #1e90ff}50%{transform:scale(1.08);box-shadow:0 0 18px #fff,0 0 40px #aee9ff,0 0 80px #1e90ff}}
+#halaman2 .balas-wrapper{margin-top:35px;text-align:center;width:100%}
+#halaman2 .balas-btn{font-size:18px;cursor:pointer;color:#ff00e5;background:transparent;border:#ff00e5 3px solid;padding:14px 42px;border-radius:14px;font-family:inherit;font-weight:bold;letter-spacing:2px;text-shadow:0 0 8px rgba(255,0,229,.8);box-shadow:inset 0 0 18px #ff00e5,0 0 18px #ff00e5,0 0 45px rgba(255,0,229,.65)}
+#waPopup2{position:fixed;inset:0;z-index:10006;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(0,0,0,.65)}
+#waPopup2.show{display:flex}
+.wa-box2{width:100%;max-width:340px;background:rgba(10,0,10,.96);color:#fff;border-radius:22px;padding:22px 18px;text-align:center;border:#ff00e5 3px solid;box-shadow:inset 0 0 22px #ff00e5,0 0 22px #ff00e5,0 0 55px rgba(255,0,229,.65);animation:zoomIn .35s both}
+.wa-box2 h3{font-size:17px;margin:8px 0 4px;color:#ff00e5}
+.wa-box2 p{font-size:12.5px;line-height:1.5}
+.wa-box2 textarea{width:100%;min-height:90px;border:2px solid #ff00e5;border-radius:14px;padding:12px;font-size:14px;resize:none;margin-top:14px;outline:none;background:rgba(255,0,229,.06);color:#fff}
+.wa-btn-row{display:flex;gap:10px;margin-top:14px}
+.wa-btn-lanjut{flex:1;background:transparent;color:#ff00e5;border:2px solid #ff00e5;padding:12px;border-radius:50px;font-weight:bold;cursor:pointer}
+.wa-btn-batal{flex:1;background:transparent;color:#fff;border:2px solid rgba(255,255,255,.55);padding:12px;border-radius:50px;font-weight:bold;cursor:pointer}
+@media(max-width:768px){#halaman2{font-size:12px}#halaman2 .cursor{width:8px;height:16px}#plasmaBtn{width:52px;height:52px;top:12px;right:12px}}
+</style>
+</head>
+<body>
+<video class="bg-video" id="bgVideoUtama" autoplay muted loop playsinline><source src="https://files.catbox.moe/qh76l6.mp4" type="video/mp4"></video>
+<div class="bg-overlay"></div>
+<div class="stars" id="stars"></div>
+<audio id="lagu" loop preload="auto"><source src="https://files.catbox.moe/4v7e5g.mp3" type="audio/mpeg"></audio>
+<button class="music-btn" id="musicBtn" onclick="toggleLagu()">🎵</button>
+<div id="lightbox" onclick="tutupFoto(event)"><div class="lb-box"><button class="lb-close" onclick="tutupFotoBtn()">✕</button><img id="lbImg" src="" alt=""><div class="lb-caption" id="lbCaption"></div><div class="lb-hint">Tap di luar foto / tombol ✕ buat nutup</div></div></div>
+
+<div id="page2">
+<h2>💜 Dari Mamas,💜</h2><p class="sub">1 tahun ini, makasih udah bertahan sama mamas ya</p>
+<div class="love-wrap" id="loveWrap"><div class="love-digital"><svg viewBox="0 0 320 300" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="loveGrad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#ff2e63"/><stop offset="50%" stop-color="#ff5e8a"/><stop offset="100%" stop-color="#a855f7"/></linearGradient></defs><path d="M160 285 C 70 205 5 145 5 80 C 5 30 45 0 85 0 C 125 0 145 25 160 60 C 175 25 195 0 235 0 C 275 0 315 30 315 80 C 315 145 250 205 160 285 Z" fill="url(#loveGrad)"/><g transform="translate(160 70) rotate(-28)"><rect x="-75" y="-16" width="150" height="32" rx="16" fill="#ffe9a8"/><rect x="-16" y="-26" width="32" height="52" rx="10" fill="#ffe9a8"/></g></svg></div>
+<div class="love-text-box"><div class="love-text" id="loveText">maksih nggeh sayang udah bertahan sejauh ini dan maaf nggeh sayang kalo 1 tahun ini aku sering banget buat sayangku ini nangis dan sakit hati mas sayang banget sama Ade meksipun kita banyak perbedaan dan perbedaan itu yang menyatukan kita dan mengisi kekurangan dalam hidup kita 💋💝</div></div></div>
+<div class="page2-bottom"><button class="btn-kembali" onclick="tutupPage2()">⬅ Kembali</button><p style="font-size:11px;color:#c4b5fd">Balik lagi buat lanjutin bacanya 💜</p></div>
+</div>
+
+<div id="lock"><div class="lock-box" onclick="document.getElementById('passInput').focus()"><div style="font-size:32px">🔒</div><h2>FOR YOUR EYES ONLY</h2><h2 style="margin-top:2px">enter our secret code darling</h2><p>there's something waiting for you darling<br>Tap kotak di bawah & ketik kode-nya.</p><div class="dots" id="dots"></div><input id="passInput" type="tel" inputmode="numeric" maxlength="8" autocomplete="off"><button class="btn-unlock" onclick="cekPass()">Unlock 🔓</button><div id="err">Kode salah sayang coba kode coba tanggal spesial kita 🥺</div><div class="hint">developer: Mikuza-AR</div></div></div>
+
+<div id="main">
+<header><b>💜 Birthday</b><nav><a href="#home">Home</a><a href="#story">Story</a><a href="#gallery">Gallery</a><a href="#letter">Letter</a></nav></header>
+<section id="home"><div class="tag">di buat untuk sayangku 🫶🏼 Ariska oviana sayang</div><h1><span class="scramble" data-text="Happy Birthday,">Happy Birthday,</span><span class="scramble" data-text="My Favorite Person" style="color:#facc15;font-style:italic">My Favorite Person</span></h1><p class="desc">Di suatu tempat di balik internet yang luas ada 1 halaman surat yang lama menunggu seseorang spesial membuka nya dan di hari ini akhirnya surat tersebut sampai juga ke orang spesial tersebut..</p><div class="btn-row"><button class="btn1" onclick="document.getElementById('story').scrollIntoView({behavior:'smooth'})">Begin The Chapter ↓</button><button class="btn2" onclick="document.getElementById('letter').scrollIntoView({behavior:'smooth'})">letter for you</button></div></section>
+<section id="story"><div class="tag">Our Memories</div><h1 style="font-size:28px">Chapters from<br><em>our story</em></h1><p class="desc">Setiap hubungan juga punya arusnya masing-masing. Kita juga punya beberapa momen romantis dan lucu yang mungkin sudah tenggelam dan terlupakan. Dan hari ini, saatnya muncul lagi ke permukaan.</p>
+<div class="card"><div class="chapter-num">CHAPTER 01</div><h3>🌊 where it all started</h3><p>That first moment when everything got started. Dari yang awalnya cuma iseng chat, ternyata jadi orang yang paling aku sayang.</p></div>
+<div class="card"><div class="chapter-num">CHAPTER 02</div><h3>🌧️ through the storms</h3><p>Kita pernah lewat badai bareng. Ada ribut, ada diem-dieman, tapi kita tetep balik lagi ke satu sama lain.</p></div>
+<div class="card"><div class="chapter-num">CHAPTER 03</div><h3>☀️ the quiet days</h3><p>Hari-hari biasa yang jadi luar biasa cuma karena adanya dirimu di hati ku.</p></div>
+<div class="card"><div class="chapter-num">CHAPTER 04</div><h3>💡 finding the light</h3><p>Dan akhirnya kita nemuin cahaya kita sendiri. Kamu yang bikin semua terasa lebih ringan</p></div></section>
+<section id="gallery"><div class="tag">photo page</div><h1 style="font-size:28px">beautiful person<br><em>who is celebrating a birthday</em></h1><p class="desc">Tap foto untuk melihat</p><div class="gallery">
+<div class="g-item" onclick="bukaFoto(this)"><img src="https://files.catbox.moe/jn950h.jpg"><span>your smile hits different</span></div>
+<div class="g-item" onclick="bukaFoto(this)"><img src="https://files.catbox.moe/ai7pg0.png"><span>cantik banget sumpah</span></div>
+<div class="g-item" onclick="bukaFoto(this)"><img src="https://files.catbox.moe/0toksr.jpg"><span>my favorite view</span></div>
+<div class="g-item" onclick="bukaFoto(this)"><img src="https://files.catbox.moe/0hbrqn.jpg"><span>always you</span></div>
+</div></section>
+<section id="letter"><div class="tag">last page</div><h1 style="font-size:28px">Open when <em>found</em></h1><div class="bottle-wrap" id="bottleWrap"><div class="bottle" onclick="bukaSurat()">🍾</div><p style="font-size:12px;color:#c4b5fd;margin-top:8px">👆 TAP BOTOLNYA</p></div>
+<div class="letter" id="letterBox"><h3>Ariska oviana ana,</h3><p>Aku pengen ngirim ini dengan cara pelaut zaman dulu ngirim kabar ke rumah. Disegel, dihanyutkan, dan percaya aja bakal nyampe ke kamu.</p><p>Hari ini tuh bener-bener hari kamu. Semoga rasanya gak buru-buru, hangat, dan penuh hal-hal baik yang bikin kamu senyum terus. Kamu pantas dapetin semua itu, tanpa kecuali..</p><p>Makasih udah jadi orang yang kehadirannya aja bisa bikin hari-hari paling biasa jadi layak diingat. Serius, kehadiran kamu tuh punya cara sendiri buat bikin hari biasa aja jadi terasa spesial..</p><p>Apapun cara kamu ngabisin hari ini, semoga kamu dikelilingi orang-orang yang baik sama kamu, sama besarnya kayak aku sayang sama kamu.</p><p>Selamat ulang tahun, sayangku orang favoritku selamanya. Dengan begitu banyak cinta, selalu.</p><p>Happy birthday, my favorite person ever.</p><div class="sign">— with so much love, always 💜</div></div></section>
+<section><div class="tag">Dikirim Bersama Arus, Untuk dirimu</div><h1 style="font-size:28px">Wishes for the <em>year ahead</em></h1>
+<div class="wish-card"><b>🌷</b><p>Aku mendapatkanmu dengan susah payah, jadi jangan pernah minta aku untuk melepaskanmu dengan mudah... Kamu bukan sekadar berhasil kudapatkan, kamu adalah doa yang akhirnya Allah kabulkan, setelah penantian panjang... Perjuangan melewati rindu, cemburu, dan hampir menyerah, ternyata semua lelah itu terbayarkan...Karena pada akhirnya, akulah pemenangnya... Pemenang yang mendapatkanmu.</p></div>
+<div class="wish-card"><b>🌕 kamu itu seperti rembulan</b><p>tidak perlu berisik untuk membuatku senang...Cukup hadir saja, seluruh gelapku langsung terang...Di saat semua orang sibuk mencari cahaya, aku sudah menemukan cahayaku sendiri, dan itu kamu...Kamu tidak pernah memaksaku untuk melihatmu, tapi anehnya, mataku selalu saja mencari dirimu, seperti langit malam yang selalu merindukan rembulannya....</p></div>
+<div class="wish-card"><b>🗿 apa bedanya kamu sama emote batu</b><p>Kalau emote batu 🗿kadang suka bikin bingung, kalau kamu suka bikin aku bingung dengan tingkah kamu yang bikin gemesin...Emote batu🗿 itu diem aja udah bikin orang penasaran, apalagi kamu yang diem aja udah bikin aku kangen...Bedanya cuma satu, kalau emote batu🗿 cuma bisa dilihat, kalau kamu... bisa kupeluk, bisa kucubit pipinya, dan bisa kubuat kesal sampai ngambek, terus akhirnya baikan lagi...Jadi tolong ya, jangan jadi batu🪨 beneran, jangan diem-diem bae, aku maunya kamu yang bawel, yang gemesin, yang bikin aku bingung tiap hari, tapi justru itu yang bikin aku gak bisa jauh dari kamu...🥹🥰🫶🏼.</p></div>
+<div class="mamas-box" onclick="klikMamas(this)"><b>💜 dari mamas ke adek 1 tahun ini 💜</b><span>👆 Tap kotak ini buat buka hadiahnya</span></div></section>
+<section id="celebration"><div class="tag">Celebration Moment</div><h1>Happy Birthday,<br><em>Sayangkuu.</em></h1><p class="desc">Terima kasih telah mengizinkanku membuat sedikit keramaian di harimu. Terima kasih telah memberiku ruang untuk membuat harimu terasa lebih istimewa. Sebab dirimu pantas dirayakan, bukan hanya pada hari ini, melainkan pada setiap hari yang kamu jalani. Untuk satu tahun lagi tentang dirimu, tentang cerita-cerita baru yang belum kita temui, dan tentang segala hal baik yang semoga pulang kepadamu, seperti doa yang akhirnya menemukan jalannya.</p>
+<div style="margin-top:22px;text-align:center"><div class="candles" id="candles" onclick="tiupLilin()"><span>🕯️</span><span>🕯️</span><span>🕯️</span><span>🕯️</span><span>🕯️</span></div><p style="font-size:12px;margin-top:8px;color:#c4b5fd">👆 Tap Lilin nya buat tiup & buat permintaan</p><div id="wishMsg">✨semoga semua permintaan mu cepat terkabul ✨</div><div id="waWrap"><button class="btn-wa" onclick="bukaHalaman2()">💬 Balas ke WA</button><p style="font-size:11px;color:#c4b5fd;margin-top:8px">Tap buat balas ke aku 💜</p></div></div></section>
+<footer>(15-12-2025-AR-mikuza yanzah)</footer>
+</div>
+
+<!-- HALAMAN 2 BARU -->
+<div id="halaman2">
+<video id="bgVideo2" src="https://files.catbox.moe/wd6ogp.mp4" loop playsinline webkit-playsinline preload="auto"></video>
+<div id="bgOverlay2"></div>
+<button id="plasmaBtn" onclick="toggleVideo2(event)" title="Berhentiin video">▶</button>
+<div id="soundHint2">𝗧𝗢𝗟𝗢𝗡𝗚 𝗧𝗔𝗣 𝗧𝗔𝗣 𝗟𝗔𝗬𝗔𝗥 𝗡𝗬𝗔 𝗗𝗨𝗟𝗨 𝗦𝗔𝗬𝗔𝗡𝗚</div>
+<div id="isiHalaman2">
+<pre id="menuNormal2" class="hidden"> program by:Happy birthday, my love.
+
+         ⢀⡤⢤⣤⡀ ⢀⣤⢶⠲⢦⡄
+        ⢠⣟⣾⣦⡈⠛⣦⡾⣻⣿⣷⣼⣷
+         ⢿⣟⣿⣷⡶⠬⠉⠾⣿⣿⣿⣿
+         ⠈⠻⣾⣽⢿⣯⣅⣄⣿⣿⣿⠃
+           ⠈⠻⣷⡈⠻⢿⣿⡿⠋
+             ⠈⢻⣦⡾⠋⠁
+              ⠈⠁
+         ⢀⣀⣀
+ ⣶      ⣼⡟⠁⢻⡆
+ ⣿     ⣸⡿⠁ ⡾
+ ⣿    ⢀⣿⠇ ⡼⠁     ⣤  ⢀⣀⡀  ⣀⣀⡀
+ ⣿    ⣼⣿⣠⠞⠁⣴⣟⡷⢶⡀ ⣿⡇ ⣾⣾⠇ ⣼⡿⣠⠟ ⡀
+ ⣿   ⠔⣿⡟  ⢸⡿⠡⠷⣼⡧⠴⣿⣧ ⢸⣿⣀⣰⣿⡏  ⡴⠃
+ ⣿    ⣿⣇ ⢀⡟⢷⣠⡾⠃  ⢸⣿ ⡾  ⠸⣿⡀⣀⠜⠁
+⠰⠿⠒   ⢸⣿⣤⠎        ⠻⠚⠁   ⠈⠉⠁
+       ⠉⠁
+  ⣀     ⣀   ⣀⣀⣀            ⢠
+ ⠸⣿⣆   ⢠⠇  ⣴⡏  ⠙⢦  ⢰⣿⡏     ⢸⡇
+  ⠘⣿⣆ ⢀⡏  ⢰⣿    ⠈⣇ ⢸⣿⡇     ⠘⡇
+   ⠈⢿⣦⡜   ⣿⣿     ⢸ ⢸⣿⡇      ⡇
+    ⠈⣿⡇   ⣿⣿     ⢸ ⠸⣿⡇     ⢀⡇
+     ⣿⡇   ⠸⣿⡀    ⢸  ⢻⣷⡀   ⢀⡼⠃
+     ⢹⣇    ⠙⢷⣀  ⣠⠞   ⠙⠻⠦⠤⠴⠛⠁
+     ⠈⠁      ⠉⠉⠉⠁</pre>
+<pre id="menu2" class="hidden"></pre>
+<div id="balasWrapper2" class="balas-wrapper hidden"><button class="balas-btn" onclick="bukaWaPopup2()">Balas WA</button></div>
+</div>
+</div>
+
+<div id="waPopup2" onclick="if(event.target.id==='waPopup2')tutupWaPopup2()"><div class="wa-box2"><div style="font-size:36px">💬</div><h3>Siapkah jawabanmu di sini?</h3><p>Tulis jawaban / permintaan kamu di bawah ini ya, nanti langsung ke-ketik di WA dia 💜</p><textarea id="waJawaban2" placeholder="Tulis jawaban kamu di sini sayang..."></textarea><div class="wa-btn-row"><button class="wa-btn-batal" onclick="tutupWaPopup2()">Batal</button><button class="wa-btn-lanjut" onclick="lanjutKeWA2()">Lanjut ➜</button></div></div></div>
+
+<script>
+const PASS="15122025";
+const NOMOR_WA="6285792722838";
+const input=document.getElementById('passInput');
+const dotsBox=document.getElementById('dots');
+const lagu=document.getElementById('lagu');
+const musicBtn=document.getElementById('musicBtn');
+const bgVideoUtama=document.getElementById('bgVideoUtama');
+lagu.volume=0.8;
+function renderDots(){dotsBox.innerHTML="";for(let i=0;i<8;i++){let d=document.createElement('div');d.className='dot';d.textContent=input.value[i]?'•':'';dotsBox.appendChild(d);}}
+input.addEventListener('input',()=>{input.value=input.value.replace(/[^0-9]/g,'').slice(0,8);renderDots();if(input.value.length===8)cekPass();});
+renderDots();input.focus();
+function playLagu(){lagu.play().then(()=>{musicBtn.style.display='flex';musicBtn.classList.add('playing');musicBtn.textContent='🎵';}).catch(()=>{});}
+function toggleLagu(){if(lagu.paused){lagu.play();musicBtn.classList.add('playing');musicBtn.textContent='🎵';}else{lagu.pause();musicBtn.classList.remove('playing');musicBtn.textContent='🔇';}}
+function bukaFoto(el){setTimeout(()=>{document.getElementById('lbImg').src=el.querySelector('img').src;document.getElementById('lbCaption').textContent=el.querySelector('span').textContent;document.getElementById('lightbox').classList.add('show');document.body.style.overflow='hidden';},120);}
+function tutupFotoBtn(){document.getElementById('lightbox').classList.remove('show');document.body.style.overflow='';}
+function tutupFoto(e){if(e.target.id==='lightbox')tutupFotoBtn();}
+const CHARS="!<>-_\\/[]{}—=+*^?#@$%&1234567890ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+function scrambleEl(el){const t=el.getAttribute('data-text');let f=0;const total=t.length*3+15;const iv=setInterval(()=>{let out="";for(let i=0;i<t.length;i++){out+=t[i]===" "?" ":(i<f/3?t[i]:CHARS[Math.floor(Math.random()*CHARS.length)]);}el.textContent=out;f++;if(f>total){clearInterval(iv);el.textContent=t;}},30);}
+function cekPass(){if(input.value===PASS){document.getElementById('lock').style.display='none';document.getElementById('main').style.display='block';playLagu();document.querySelectorAll('.scramble').forEach(scrambleEl);window.scrollTo(0,0);}else{document.getElementById('err').style.display='block';input.value='';renderDots();}}
+function bukaSurat(){let b=document.getElementById('letterBox');b.style.display='block';b.classList.add('show');document.getElementById('bottleWrap').style.display='none';}
+let lilinMati=0;
+function tiupLilin(){let s=document.querySelectorAll('#candles span');if(lilinMati<s.length){s[lilinMati].classList.add('pop');setTimeout(()=>{s[lilinMati].classList.add('off');lilinMati++;if(lilinMati===s.length){document.getElementById('wishMsg').style.display='block';document.getElementById('waWrap').style.display='block';}},300);}}
+let starsBox=document.getElementById('stars');
+for(let i=0;i<40;i++){let s=document.createElement('i');s.style.left=Math.random()*100+'%';s.style.top=Math.random()*100+'%';s.style.width=(Math.random()*3+1)+'px';s.style.height=s.style.width;s.style.animationDelay=(Math.random()*2)+'s';starsBox.appendChild(s);}
+let hujanInterval=null;
+function klikMamas(el){el.classList.add('mengecil');setTimeout(()=>{el.classList.remove('mengecil');bukaPage2();},350);}
+function bukaPage2(){let p2=document.getElementById('page2');p2.classList.add('show');document.body.style.overflow='hidden';let lt=document.getElementById('loveText');let asli=lt.getAttribute('data-teks')||lt.textContent;lt.setAttribute('data-teks',asli);let kata=asli.trim().split(/\s+/);lt.innerHTML=kata.map((k,i)=>`<span style="animation-delay:${i*0.08}s">${k}&nbsp;</span>`).join('');setTimeout(hujanLoveTerus,kata.length*80+600);}
+function buatSatuJatuhan(){let p2=document.getElementById('page2');if(!p2.classList.contains('show'))return;let e=['🍃','🌷','🪷','🌸','☘️','🌿','❤️‍🩹','♥️','🩷','💝','💖','💘','💋','💕','🫶🏼'];let l=document.createElement('div');l.className='falling-love';l.textContent=e[Math.floor(Math.random()*e.length)];l.style.left=Math.random()*96+'%';l.style.fontSize=(18+Math.random()*16)+'px';l.style.animationDuration=(2.2+Math.random()*2.5)+'s';p2.appendChild(l);setTimeout(()=>l.remove(),5500);}
+function hujanLoveTerus(){if(hujanInterval)clearInterval(hujanInterval);for(let i=0;i<12;i++)setTimeout(buatSatuJatuhan,i*100);hujanInterval=setInterval(()=>{for(let j=0;j<1+Math.floor(Math.random()*3);j++)buatSatuJatuhan();},220);}
+function tutupPage2(){if(hujanInterval){clearInterval(hujanInterval);hujanInterval=null;}let p2=document.getElementById('page2');p2.querySelectorAll('.falling-love').forEach(e=>e.remove());p2.classList.remove('show');document.body.style.overflow='';document.getElementById('celebration').scrollIntoView({behavior:'smooth'});}
+
+/* ===== HALAMAN 2 BARU ===== */
+const bgVideo2=document.getElementById('bgVideo2');
+const plasmaBtn=document.getElementById('plasmaBtn');
+const soundHint2=document.getElementById('soundHint2');
+let suara2Nyala=false,video2Berhenti=false,halaman2UdahJalan=false;
+function playVideo2(){let p=bgVideo2.play();if(p)p.catch(()=>{});}
+function toggleVideo2(e){e.stopPropagation();if(bgVideo2.paused){video2Berhenti=false;bgVideo2.muted=false;suara2Nyala=true;playVideo2();plasmaBtn.textContent='▶';plasmaBtn.classList.remove('mati');soundHint2.style.opacity='0';}else{video2Berhenti=true;bgVideo2.pause();plasmaBtn.textContent='▶';plasmaBtn.classList.add('mati');}}
+function nyalakanSuara2(e){if(video2Berhenti)return;if(e.target.id==='plasmaBtn')return;if(suara2Nyala)return;suara2Nyala=true;bgVideo2.muted=false;bgVideo2.volume=1;playVideo2();soundHint2.style.opacity='0';setTimeout(()=>soundHint2.style.display='none',700);}
+
+class EncryptedMessage2{
+constructor(){this.charTable=["!","\"","#","$","%","&","'","(",")","*", "+",",","-","~",".","/",":",";","<","=",">","?","[","\\","]","_","{","}","A","B","C","D","E","F","G","H","I","J","K","L","M","N","O","P","Q","R","S","T","U","V","W","X","Y","Z","a","b","c","d","e","f","g","h","i","j","k","l","m","n","o","p","q","r","s","t","u","v","w","x","y","z","0","1","2","3","4","5","6","7","8","9","α","ß","Γ","π","Σ","σ","µ","τ","Φ","Θ","Ω","δ","φ","ε","±","÷","°","·","²","¶","▒","▓","│","┤","╡","╢","╖","╕","╣","║","╗","╝","╜","╛","┐","└","┴","┬","├","─","┼","╞","╟","╚","╔","╩","╦","╠","═","╬","╧","╨","╤","╥","╙","╘","╒","╓","╫","╪","┘","┌","█","▄","▌","▐","▀"];this.menu=document.getElementById('menu2');this.original=document.getElementById('menuNormal2').textContent.trim();this.message=this.original;this.DURASI_TOTAL=30000;this.DURASI_NGETIK=4000;this.DURASI_ACAK=1000;let lines=this.original.split('\n');let idx=lines.findIndex(l=>/[\u2800-\u28FF]/.test(l));if(idx!==-1)this.message=lines.slice(0,idx).join('\n').trim();this.mulai();}
+acak(){return this.charTable[Math.floor(Math.random()*this.charTable.length)];}
+enkripsi(t){return t.split('').map(c=>(c===' '||c==='\n')?c:this.acak()).join('');}
+mulai(){this.menu.classList.remove('hidden');let enc=this.enkripsi(this.original);let start=performance.now();let iv=setInterval(()=>{let p=Math.min((performance.now()-start)/this.DURASI_NGETIK,1);this.menu.textContent=enc.slice(0,Math.floor(enc.length*p));let cur=document.createElement('span');cur.className='cursor';this.menu.appendChild(cur);if(p>=1){clearInterval(iv);this.randomize();}},50);}
+randomize(){let start=performance.now();let iv=setInterval(()=>{this.menu.textContent=this.enkripsi(this.original);if(performance.now()-start>=this.DURASI_ACAK){clearInterval(iv);this.decrypt();}},50);}
+decrypt(){let durasi=this.DURASI_TOTAL-this.DURASI_NGETIK-this.DURASI_ACAK;let chars=this.menu.textContent.split('');let batas=this.message.length;let a=[],b=[];for(let i=0;i<this.original.length;i++){if(chars[i]!==this.original[i])(i<batas?a:b).push(i);}a.sort(()=>Math.random()-.5);b.sort(()=>Math.random()-.5);let urutan=[...a,...b];let start=performance.now(),sudah=0;let iv=setInterval(()=>{let p=Math.min((performance.now()-start)/durasi,1);let target=Math.floor(urutan.length*p);while(sudah<target){let idx=urutan[sudah++];chars[idx]=this.original[idx];}for(let n=0;n<40&&sudah<urutan.length;n++){let i=sudah+Math.floor(Math.random()*(urutan.length-sudah));chars[urutan[i]]=this.acak();}this.menu.textContent=chars.join('');if(p>=1){clearInterval(iv);this.selesai();}},50);}
+selesai(){this.menu.textContent=this.original;this.menu.classList.add('selesai');document.getElementById('balasWrapper2').classList.remove('hidden');let h=document.getElementById('halaman2');setTimeout(()=>h.scrollTo({top:h.scrollHeight,behavior:'smooth'}),500);}
+}
+
+function bukaHalaman2(){
+  /* Matikan semua dari halaman utama biar nggak nembus */
+  lagu.pause();musicBtn.classList.remove('playing');musicBtn.style.display='none';
+  bgVideoUtama.pause();
+  document.getElementById('halaman2').classList.add('show');
+  document.body.style.overflow='hidden';
+  plasmaBtn.classList.add('show');
+  /* Video halaman 2 langsung play, suara nyala pas tap pertama karena browser ngelarang autoplay bersuara */
+  bgVideo2.muted=true;playVideo2();
+  document.getElementById('halaman2').addEventListener('pointerdown',nyalakanSuara2);
+  if(!halaman2UdahJalan){halaman2UdahJalan=true;new EncryptedMessage2();}
+}
+function bukaWaPopup2(){document.getElementById('waPopup2').classList.add('show');setTimeout(()=>document.getElementById('waJawaban2').focus(),350);}
+function tutupWaPopup2(){document.getElementById('waPopup2').classList.remove('show');}
+function lanjutKeWA2(){let teks=document.getElementById('waJawaban2').value||'Hai sayang, makasih ya 💜';window.open('https://wa.me/'+NOMOR_WA+'?text='+encodeURIComponent(teks),'_blank');}
+</script>
+</body>
+</html>
